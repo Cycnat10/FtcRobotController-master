@@ -26,13 +26,13 @@ public class TeleopBlue extends LinearOpMode {
     private DcMotor RBack;
     private DcMotor Transfer;
 
-    private Servo JohnServo;
+    private Servo Backboard;
 
     @Override
     public void runOpMode() throws InterruptedException {
         //References to Electronics
         //Servos
-        JohnServo = hardwareMap.get(Servo.class, "JohnServo");
+        Backboard = hardwareMap.get(Servo.class, "JohnServo");
         //Motors
         intake = hardwareMap.get(DcMotor.class, "intake");
         LFront = hardwareMap.get(DcMotor.class, "leftfront");
@@ -69,7 +69,7 @@ public class TeleopBlue extends LinearOpMode {
         LBack.setDirection(DcMotor.Direction.FORWARD);
         RFront.setDirection(DcMotor.Direction.REVERSE);
         RBack.setDirection(DcMotor.Direction.FORWARD);
-        JohnServo.setDirection(Servo.Direction.REVERSE);
+        Backboard.setDirection(Servo.Direction.REVERSE);
         turret.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         waitForStart();
         //PIDF Coefficients
@@ -81,62 +81,53 @@ public class TeleopBlue extends LinearOpMode {
         while (opModeIsActive()) {
             ApplyInputToMotors(gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x, LFront, RFront, LBack, RBack);
             //LimeLight3A Uses
-//            LLResult result = limelight.getLatestResult();
-//            if (result != null) {
-//                if (result.isValid()) {
-//                    //Goes through all the Tags
-//                    for (LLResultTypes.FiducialResult tag : result.getFiducialResults()) {
-//                        int tagId = tag.getFiducialId();
-//                        //Checks if the tag is not the Obelisk
-//                        if (tagId != 38 && tagId != 39 && tagId != 40 && tagId != 41 && tagId != 42 && tagId != 43 && tagId != 44 && tagId != 45) {
-//                            double x = result.getTx();//Tag X Position
-//                            double a = result.getTa();//Tag Area
-//                            autoAiming = true;
-//                            //Auto Aiming Code
-//                            if (autoAiming) {
-//                                if (turretposition > 0.4 || turretposition < -0.4) {
-//                                    if (turretdirection) {
-//                                        turret.setDirection(DcMotor.Direction.REVERSE);
-//                                        turretdirection = false;
-//                                    } else if (!turretdirection) {
-//                                        turret.setDirection(DcMotorSimple.Direction.FORWARD);
-//                                        turretdirection = true;
-//                                    }
-//                                } else if (x > 1.1) {
-//                                    TurretLeft(turret);
-//                                } else if (x < -1.1) {
-//                                    TurretRight(turret);
-//                                } else {
-//                                    TurretStop(turret);
-//                                    autoAiming = false;
-//                                }
-//                            }
-                            //Auto-Velocity Code
-//                            velocity = 1325 - ((195 * a) - 30);
-//                        }
-//                    }
-//                }
-//            }// Deleted the else before 'if'
-//            else if (autoAiming) {
-//                //Stops if there is no April Tag
-//                TurretStop(turret);
-//                autoAiming = false;
-//            }
+            LLResult result = limelight.getLatestResult();
+            if (result != null) {
+                if (result.isValid()) {
+                    //Goes through all the Tags
+                    for (LLResultTypes.FiducialResult tag : result.getFiducialResults()) {
+                        int tagId = tag.getFiducialId();
+                        //Checks if the tag is not the Obelisk
+                        if (tagId != 38 && tagId != 39 && tagId != 40 && tagId != 41 && tagId != 42 && tagId != 43 && tagId != 44 && tagId != 45) {
+                            double x = result.getTx();//Tag X Position
+                            double a = result.getTa();//Tag Area
+                            autoAiming = true;
+                            //Auto Aiming Code
+                            if (autoAiming) {
+                                if (turretposition > 0.4 || turretposition < -0.4) {
+                                    if (turretdirection) {
+                                        turret.setDirection(DcMotor.Direction.REVERSE);
+                                        turretdirection = false;
+                                    } else if (!turretdirection) {
+                                        turret.setDirection(DcMotorSimple.Direction.FORWARD);
+                                        turretdirection = true;
+                                    }
+                                } else if (x > 1.1) {
+                                    TurretLeft(turret);
+                                } else if (x < -1.1) {
+                                    TurretRight(turret);
+                                } else {
+                                    TurretStop(turret);
+                                    autoAiming = false;
+                                }
+                            }
+//                            Auto-Velocity Code
+                            velocity = 1325 - ((195 * a) - 30);
+                        }
+                    }
+                }
+            }// Deleted the else before 'if'
+            else if (autoAiming) {
+                //Stops if there is no April Tag
+                TurretStop(turret);
+                autoAiming = false;
+            }
 
-//            if (autoAiming && gamepad2.b) {
-//                autoAiming = false;
-//            } else if (!autoAiming && gamepad2.b) {
-//                autoAiming = true;
+            if (autoAiming && gamepad2.b) {
+                autoAiming = false;
+            } else if (!autoAiming && gamepad2.b) {
+                autoAiming = true;
 //            }
-//            if (!autoAiming) {
-                //Manual Flywheel speed just in case ;)
-//                if (gamepad2.dpad_up) {
-//                    velocity = 1000;
-//                } else if (gamepad2.dpad_down) {
-//                    velocity = 500;
-//                } else {
-//                    velocity = 750;
-//                }
                 if (turretdirection) {
                     if (gamepad2.dpad_left) {
                         turret.setPower(-0.4);
@@ -155,13 +146,18 @@ public class TeleopBlue extends LinearOpMode {
                         turret.setPower(0);
                     }
                 }
-//            }
+            }
+
             if (gamepad2.right_trigger != 0) {
-                JohnServo.setPosition(0);
+                Backboard.setPosition(0);
+                if (!autoAiming){
                 velocity = 1250;
+                }
             } else {
-                JohnServo.setPosition(0.35);
-                velocity = 1000;
+                Backboard.setPosition(0.35);
+                if (!autoAiming) {
+                    velocity = 1000;
+                }
             }
             if (gamepad2.right_bumper) {
                 Transfer.setPower(0.75);
@@ -174,22 +170,6 @@ public class TeleopBlue extends LinearOpMode {
 
             //Driving
 
-//                //Aiming
-//                if (ableToAim) {
-//                    if (gamepad1.left_trigger != 0 && !autoAiming) {
-//                        ableToAim = false;
-//
-//                        autoAiming = true;
-//                    } else if (gamepad1.left_trigger != 0 && autoAiming) {
-//                        ableToAim = false;
-//
-//                        autoAiming = false;
-//                    }
-//                } else {
-//                    if (gamepad1.left_trigger == 0) {
-//                        ableToAim = true;
-//                    }
-//                }
 //            //Shooter On Off
                 if (!OnOffShooter) {
                     if (gamepad2.x) {
@@ -219,7 +199,7 @@ public class TeleopBlue extends LinearOpMode {
                 //Apply Powers
                 //Applies power to the shooter
                 if (shooterOn) {
-                    Shooter.setVelocity(getVelocity(velocity));
+                    Shooter.setVelocity(velocity);
                 } else {//Turn off shooter
                     if (OnOffShooter) {
                         Shooter.setVelocity(0);
@@ -249,10 +229,6 @@ public class TeleopBlue extends LinearOpMode {
         // Deleted this line which was previously "double Rx, String;" 2 indents forward
         {
             //Inputs
-//            if (driveMode.equals("SLOW")) {
-//                Ly = Ly * .5;
-//                Lx = Lx * .5;
-//            }
             //Computing Powers
             double LeftFrontWheel = Ly - Lx - Rx;
             double RightFrontWheel = Ly + Lx + Rx;
