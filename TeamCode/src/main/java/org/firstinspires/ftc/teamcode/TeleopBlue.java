@@ -79,7 +79,6 @@ public class TeleopBlue extends LinearOpMode {
         //Opmode rules
         while (opModeIsActive()) {
             ApplyInputToMotors(gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x, LFront, RFront, LBack, RBack);
-// RE-add limelight code back in
 // Re-add limelight code back in later here
                 if (turretdirection) {
                     if (gamepad2.dpad_left) {
