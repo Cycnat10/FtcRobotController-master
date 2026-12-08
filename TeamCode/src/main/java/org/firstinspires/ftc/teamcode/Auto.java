@@ -16,8 +16,8 @@ public class Auto extends LinearOpMode {
     private DcMotor intake;
     private DcMotor lf;
     private DcMotor rf;
-    private DcMotor lr;
-    private DcMotor rr;
+    private DcMotor lb;
+    private DcMotor rb;
     private DcMotor Transfer;
 
     @Override
@@ -28,28 +28,28 @@ public class Auto extends LinearOpMode {
         intake = hardwareMap.get(DcMotor.class, "intake");
         lf = hardwareMap.get(DcMotor.class, "leftfront");
         rf = hardwareMap.get(DcMotor.class, "rightfront");
-        lr = hardwareMap.get(DcMotor.class, "leftback");
-        rr = hardwareMap.get(DcMotor.class, "rightback");
+        lb = hardwareMap.get(DcMotor.class, "leftback");
+        rb = hardwareMap.get(DcMotor.class, "rightback");
         turret = hardwareMap.get(DcMotorEx.class, "turret");
         Shooter = hardwareMap.get(DcMotorEx.class, "Shooter");
         Transfer = hardwareMap.get(DcMotor.class, "Transfer");
 
         lf.setDirection(DcMotor.Direction.FORWARD);
-        lr.setDirection(DcMotor.Direction.FORWARD);
+        lb.setDirection(DcMotor.Direction.FORWARD);
         rf.setDirection(DcMotor.Direction.REVERSE);
-        rr.setDirection(DcMotor.Direction.FORWARD);
+        rb.setDirection(DcMotor.Direction.FORWARD);
 
         waitForStart();
         sleep(22000);
             lf.setPower(0.5);
-            lr.setPower(0.5);
+            lb.setPower(0.5);
             rf.setPower(0.5);
-            rr.setPower(0.5);
+            rb.setPower(0.5);
             sleep(400);
             lf.setPower(0);
-            lr.setPower(0);
+            lb.setPower(0);
             rf.setPower(0);
-            rr.setPower(0);
+            rb.setPower(0);
     }
 
     }

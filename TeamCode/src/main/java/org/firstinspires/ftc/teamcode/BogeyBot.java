@@ -48,7 +48,6 @@ public class BogeyBot extends LinearOpMode {
 
     //Applies input to the Drive Motors
     public static void ApplyInputToMotors(double Ly, double Lx, double Rx, DcMotor LFront, DcMotor RFront, DcMotor LBack, DcMotor RBack) {
-        // Deleted this line which was previously "double Rx, String;" 2 indents forward
         {
 
             //Computing Powers

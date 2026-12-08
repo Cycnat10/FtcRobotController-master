@@ -25,13 +25,13 @@ public class TeleopBlueNoLime extends LinearOpMode {
     private DcMotor RBack;
     private DcMotor Transfer;
 
-    private Servo JohnServo;
+    private Servo ShooterAdjustmentServo;
 
     @Override
     public void runOpMode() throws InterruptedException {
         //References to Electronics
         //Servos
-        JohnServo = hardwareMap.get(Servo.class, "JohnServo");
+        ShooterAdjustmentServo = hardwareMap.get(Servo.class, "JohnServo");     // Change this on the control hub
         //Motors
         intake = hardwareMap.get(DcMotor.class, "intake");
         LFront = hardwareMap.get(DcMotor.class, "leftfront");
@@ -41,7 +41,6 @@ public class TeleopBlueNoLime extends LinearOpMode {
         turret = hardwareMap.get(DcMotorEx.class, "turret");
         Shooter = hardwareMap.get(DcMotorEx.class, "Shooter");
         Transfer = hardwareMap.get(DcMotor.class, "Transfer");
-        //LimeLight3A
 
         //Variables
         //Booleans
@@ -92,11 +91,11 @@ public class TeleopBlueNoLime extends LinearOpMode {
                     turret.setPower(0);
                 }
 
-//                JohnServo controls
+//                ShooterAdjustmentServo controls
                 if (gamepad2.right_trigger != 0) {
-                    JohnServo.setPosition(1);
+                    ShooterAdjustmentServo.setPosition(1);
                 } else {
-                    JohnServo.setPosition(0);
+                    ShooterAdjustmentServo.setPosition(0);
                 }
 
 //            //Shooter On Off
@@ -169,13 +168,8 @@ public class TeleopBlueNoLime extends LinearOpMode {
 
     //Applies input to the Drive Motors
     public static void ApplyInputToMotors(double Ly, double Lx, double Rx, DcMotor LFront, DcMotor RFront, DcMotor LBack, DcMotor RBack) {
-        // Deleted this line which was previously "double Rx, String;" 2 indents forward
         {
-            //Inputs
-//            if (driveMode.equals("SLOW")) {
-//                Ly = Ly * .5;
-//                Lx = Lx * .5;
-//            }
+
             //Computing Powers
             double LeftFrontWheel = Ly - Lx - Rx;
             double RightFrontWheel = Ly + Lx + Rx;

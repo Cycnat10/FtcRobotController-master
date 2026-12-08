@@ -114,26 +114,8 @@ public class TeleopBlue extends LinearOpMode {
                 Transfer.setPower(0);
             }
 
-
-            //Driving
-
-//                //Aiming
-//                if (ableToAim) {
-//                    if (gamepad1.left_trigger != 0 && !autoAiming) {
-//                        ableToAim = false;
-//
-//                        autoAiming = true;
-//                    } else if (gamepad1.left_trigger != 0 && autoAiming) {
-//                        ableToAim = false;
-//
-//                        autoAiming = false;
-//                    }
-//                } else {
-//                    if (gamepad1.left_trigger == 0) {
-//                        ableToAim = true;
-//                    }
-//                }
-//            //Shooter On Off
+            // Insert Driving here when ready
+            // Shooter On Off
                 if (!OnOffShooter) {
                     if (gamepad2.x) {
                         OnOffShooter = true;
@@ -189,13 +171,8 @@ public class TeleopBlue extends LinearOpMode {
 
     //Applies input to the Drive Motors
     public static void ApplyInputToMotors(double Ly, double Lx, double Rx, DcMotor LFront, DcMotor RFront, DcMotor LBack, DcMotor RBack) {
-        // Deleted this line which was previously "double Rx, String;" 2 indents forward
         {
-            //Inputs
-//            if (driveMode.equals("SLOW")) {
-//                Ly = Ly * .5;
-//                Lx = Lx * .5;
-//            }
+
             //Computing Powers
             double LeftFrontWheel = Ly - Lx - Rx;
             double RightFrontWheel = Ly + Lx + Rx;
