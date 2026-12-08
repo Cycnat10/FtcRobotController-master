@@ -25,13 +25,13 @@ public class TeleopBlueNoLime extends LinearOpMode {
     private DcMotor RBack;
     private DcMotor Transfer;
 
-    private Servo JohnServo;
+    private Servo Backboard;
 
     @Override
     public void runOpMode() throws InterruptedException {
         //References to Electronics
         //Servos
-        JohnServo = hardwareMap.get(Servo.class, "JohnServo");
+        Backboard = hardwareMap.get(Servo.class, "JohnServo");
         //Motors
         intake = hardwareMap.get(DcMotor.class, "intake");
         LFront = hardwareMap.get(DcMotor.class, "leftfront");
@@ -94,9 +94,9 @@ public class TeleopBlueNoLime extends LinearOpMode {
 
 //                JohnServo controls
                 if (gamepad2.right_trigger != 0) {
-                    JohnServo.setPosition(1);
+                    Backboard.setPosition(1);
                 } else {
-                    JohnServo.setPosition(0);
+                    Backboard.setPosition(0);
                 }
 
 //            //Shooter On Off
