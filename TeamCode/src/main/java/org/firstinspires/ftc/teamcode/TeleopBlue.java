@@ -75,12 +75,12 @@ public class TeleopBlue extends LinearOpMode {
         //PIDF Coefficients
         Shooter.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(8.075, 0, 0, 14));
 //        //Do turret PIDF Later
-//        turret.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients());
         Shooter.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(8.075, 0, 0, 14));
         //Opmode rules
         while (opModeIsActive()) {
             ApplyInputToMotors(gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x, LFront, RFront, LBack, RBack);
 // RE-add limelight code back in
+// Re-add limelight code back in later here
                 if (turretdirection) {
                     if (gamepad2.dpad_left) {
                         turret.setPower(-0.4);
