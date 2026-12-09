@@ -31,7 +31,7 @@ public class TeleopBlueNoLime extends LinearOpMode {
     public void runOpMode() throws InterruptedException {
         //References to Electronics
         //Servos
-        Backboard = hardwareMap.get(Servo.class, "JohnServo");
+        Backboard = hardwareMap.get(Servo.class, "JohnServo");      //Change name on driver hub later
         //Motors
         intake = hardwareMap.get(DcMotor.class, "intake");
         LFront = hardwareMap.get(DcMotor.class, "leftfront");
@@ -68,7 +68,6 @@ public class TeleopBlueNoLime extends LinearOpMode {
         //PIDF Coefficients
         Shooter.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(8.075, 0, 0, 14));
         //Do turret PIDF Later
-//        turret.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients());
         Shooter.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(8.075, 0, 0, 14));
         //Opmode rules
         while (opModeIsActive()) {
@@ -92,7 +91,7 @@ public class TeleopBlueNoLime extends LinearOpMode {
                     turret.setPower(0);
                 }
 
-//                JohnServo controls
+//                Backboard Servo Controls
                 if (gamepad2.right_trigger != 0) {
                     Backboard.setPosition(1);
                 } else {
@@ -169,13 +168,7 @@ public class TeleopBlueNoLime extends LinearOpMode {
 
     //Applies input to the Drive Motors
     public static void ApplyInputToMotors(double Ly, double Lx, double Rx, DcMotor LFront, DcMotor RFront, DcMotor LBack, DcMotor RBack) {
-        // Deleted this line which was previously "double Rx, String;" 2 indents forward
         {
-            //Inputs
-//            if (driveMode.equals("SLOW")) {
-//                Ly = Ly * .5;
-//                Lx = Lx * .5;
-//            }
             //Computing Powers
             double LeftFrontWheel = Ly - Lx - Rx;
             double RightFrontWheel = Ly + Lx + Rx;
