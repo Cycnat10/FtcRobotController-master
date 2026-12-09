@@ -3,8 +3,10 @@ package org.firstinspires.ftc.teamcode;
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
+import com.qualcomm.hardware.rev.RevColorSensorV3;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.ColorSensor;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -25,14 +27,16 @@ public class TeleopBlue extends LinearOpMode {
     private DcMotor LBack;
     private DcMotor RBack;
     private DcMotor Transfer;
+    private RevColorSensorV3 ballreader;
 
-    private Servo JohnServo;
+    private Servo Backboard;
 
     @Override
     public void runOpMode() throws InterruptedException {
         //References to Electronics
+        ballreader = hardwareMap.get(RevColorSensorV3.class, "ballreader");
         //Servos
-        JohnServo = hardwareMap.get(Servo.class, "JohnServo");
+        Backboard = hardwareMap.get(Servo.class, "Backboard");
         //Motors
         intake = hardwareMap.get(DcMotor.class, "intake");
         LFront = hardwareMap.get(DcMotor.class, "leftfront");
@@ -50,17 +54,11 @@ public class TeleopBlue extends LinearOpMode {
         //Booleans
         boolean shooterOn = false;
         boolean OnOffShooter = false;
-        boolean ableToSwitchMode = true;
         boolean autoAiming = false;
-        boolean ableToAim = true;
-        boolean TurretLeft = false;
-        boolean TurretRight = false;
-        boolean TurretStop = false;
         boolean turretdirection = true;
 //        true means forward
         int turretposition = turret.getCurrentPosition();
         //Modes
-        String driveMode = "FAST";
         //Numbers
         double velocity = 1000;
         //Setup for Electronics
@@ -69,17 +67,71 @@ public class TeleopBlue extends LinearOpMode {
         LBack.setDirection(DcMotor.Direction.FORWARD);
         RFront.setDirection(DcMotor.Direction.REVERSE);
         RBack.setDirection(DcMotor.Direction.FORWARD);
-        JohnServo.setDirection(Servo.Direction.REVERSE);
+        Backboard.setDirection(Servo.Direction.REVERSE);
         turret.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         waitForStart();
         //PIDF Coefficients
         Shooter.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(8.075, 0, 0, 14));
-//        //Do turret PIDF Later
+        //Do turret PIDF Later
         Shooter.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(8.075, 0, 0, 14));
         //Opmode rules
         while (opModeIsActive()) {
+            int r = ballreader.red();
+            int g = ballreader.green();
+            int b = ballreader.blue();
+            int rgb = r+g+b;
+            double rPercent = (double) r /rgb;
+            double gPercent = (double) g /rgb;
+            double bPercent = (double) b /rgb;
             ApplyInputToMotors(gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x, LFront, RFront, LBack, RBack);
-// Re-add limelight code back in later here
+            //LimeLight3A Uses
+            LLResult result = limelight.getLatestResult();
+            if (result != null) {
+                if (result.isValid()) {
+                    //Goes through all the Tags
+                    for (LLResultTypes.FiducialResult tag : result.getFiducialResults()) {
+                        int tagId = tag.getFiducialId();
+                        //Checks if the tag is not the Obelisk
+                        if (tagId != 38 && tagId != 39 && tagId != 40 && tagId != 41 && tagId != 42 && tagId != 43 && tagId != 44 && tagId != 45) {
+                            double x = result.getTx();//Tag X Position
+                            double a = result.getTa();//Tag Area
+                            autoAiming = true;
+                            //Auto Aiming Code
+                            if (autoAiming) {
+                                if (turretposition > 0.4 || turretposition < -0.4) {
+                                    if (turretdirection) {
+                                        turret.setDirection(DcMotor.Direction.REVERSE);
+                                        turretdirection = false;
+                                    } else if (!turretdirection) {
+                                        turret.setDirection(DcMotorSimple.Direction.FORWARD);
+                                        turretdirection = true;
+                                    }
+                                } else if (x > 1.1) {
+                                    TurretLeft(turret);
+                                } else if (x < -1.1) {
+                                    TurretRight(turret);
+                                } else {
+                                    TurretStop(turret);
+                                    autoAiming = false;
+                                }
+                            }
+//                            Auto-Velocity Code
+                            velocity = 1325 - ((195 * a) - 30);
+                        }
+                    }
+                }
+            }
+            else if (autoAiming) {
+                //Stops if there is no April Tag
+                TurretStop(turret);
+                autoAiming = false;
+            }
+
+            if (autoAiming && gamepad2.b) {
+                autoAiming = false;
+            } else if (!autoAiming && gamepad2.b) {
+                autoAiming = true;
+            }
                 if (turretdirection) {
                     if (gamepad2.dpad_left) {
                         turret.setPower(-0.4);
@@ -98,13 +150,17 @@ public class TeleopBlue extends LinearOpMode {
                         turret.setPower(0);
                     }
                 }
-//            }
-            if (gamepad2.right_trigger != 0) {
-                JohnServo.setPosition(0);
+
+            if (gamepad2.right_trigger != 0 || rPercent > 0.4 && rPercent < 0.55 || bPercent > 0.67 && bPercent < 0.69) {
+                Backboard.setPosition(0);
+                if (!autoAiming){
                 velocity = 1250;
-            } else {
-                JohnServo.setPosition(0.35);
-                velocity = 1000;
+                }
+            } else if (gamepad2.right_trigger == 0 || gPercent > 0.28 && gPercent < 0.33) {
+                Backboard.setPosition(0.35);
+                if (!autoAiming) {
+                    velocity = 1000;
+                }
             }
             if (gamepad2.right_bumper) {
                 Transfer.setPower(0.75);
@@ -114,8 +170,10 @@ public class TeleopBlue extends LinearOpMode {
                 Transfer.setPower(0);
             }
 
-            // Insert Driving here when ready
-            // Shooter On Off
+
+            //Driving
+
+            //Shooter On Off
                 if (!OnOffShooter) {
                     if (gamepad2.x) {
                         OnOffShooter = true;
@@ -160,6 +218,9 @@ public class TeleopBlue extends LinearOpMode {
                 telemetry.addData("Velocity: ", velocity);
                 telemetry.addData("Shooter On: ", shooterOn);
                 telemetry.addData("Turret Position", turretposition);
+                telemetry.addData("r", r);
+                telemetry.addData("g", g);
+                telemetry.addData("b", b);
                 telemetry.update();
 
         }
@@ -171,8 +232,9 @@ public class TeleopBlue extends LinearOpMode {
 
     //Applies input to the Drive Motors
     public static void ApplyInputToMotors(double Ly, double Lx, double Rx, DcMotor LFront, DcMotor RFront, DcMotor LBack, DcMotor RBack) {
+        // Deleted this line which was previously "double Rx, String;" 2 indents forward
         {
-
+            //Inputs
             //Computing Powers
             double LeftFrontWheel = Ly - Lx - Rx;
             double RightFrontWheel = Ly + Lx + Rx;
